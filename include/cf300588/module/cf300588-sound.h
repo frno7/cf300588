@@ -101,31 +101,7 @@ struct cf300588_sound_samples {
 
 struct cf300588_sound_module;
 
-struct cf300588_sound_port {
-	uint8_t (*rd_da)(struct cf300588_sound_module *module,
-		struct cf300588_sound_cycle cycle, uint8_t reg);
-	struct cf300588_sound_event (*wr_da)(
-		struct cf300588_sound_module *module,
-		struct cf300588_sound_cycle cycle, uint8_t reg, uint8_t val);
-
-	struct cf300588_sound_event (*event)(
-		struct cf300588_sound_module *module,
-		struct cf300588_sound_cycle cycle);
-
-	bool (*wr_ar)(struct cf300588_sound_module *module,
-		uint32_t addr, uint32_t size);
-
-	struct cf300588_sound_dma_region (*dma)(
-		struct cf300588_sound_module *module);
-	size_t (*sample)(struct cf300588_sound_module *module,
-		struct cf300588_sound_cycle cycle,
-		struct cf300588_sound_samples samples,
-		struct cf300588_sound_dma_map data);
-};
-
 struct cf300588_sound_module {
-	struct cf300588_sound_port port;
-
 	struct cf300588_sound_cycle cycle;
 
 	struct cf300588_sound_state {
@@ -155,6 +131,26 @@ struct cf300588_sound_module {
 		bool warned_once;
 	} debug;
 };
+
+uint8_t cf300588_rd_da(struct cf300588_sound_module *module,
+	struct cf300588_sound_cycle cycle, uint8_t reg);
+struct cf300588_sound_event cf300588_wr_da(
+	struct cf300588_sound_module *module,
+	struct cf300588_sound_cycle cycle, uint8_t reg, uint8_t val);
+
+struct cf300588_sound_event cf300588_event(
+	struct cf300588_sound_module *module,
+	struct cf300588_sound_cycle cycle);
+
+bool cf300588_wr_ar(struct cf300588_sound_module *module,
+	uint32_t addr, uint32_t size);
+
+struct cf300588_sound_dma_region cf300588_dma(
+	struct cf300588_sound_module *module);
+size_t cf300588_sample(struct cf300588_sound_module *module,
+	struct cf300588_sound_cycle cycle,
+	struct cf300588_sound_samples samples,
+	struct cf300588_sound_dma_map data);
 
 struct cf300588_sound_module cf300588_sound_init(
 	struct cf300588_sound_cycle cycle);

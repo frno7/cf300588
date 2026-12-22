@@ -179,7 +179,7 @@ static size_t sound_dma_remain(const struct cf300588_sound_state_dma *dma)
 	return (dma->end - dma->counter) & DMA_BUS_MASK;
 }
 
-static struct cf300588_sound_dma_region sound_dma(
+struct cf300588_sound_dma_region cf300588_dma(
 	struct cf300588_sound_module *module)
 {
 	if (!module->state.regs.ctrl.play)
@@ -191,7 +191,7 @@ static struct cf300588_sound_dma_region sound_dma(
 	};
 }
 
-static size_t sound_sample(struct cf300588_sound_module *module,
+size_t cf300588_sample(struct cf300588_sound_module *module,
 	struct cf300588_sound_cycle cycle,
 	struct cf300588_sound_samples samples,
 	struct cf300588_sound_dma_map dma_map)
@@ -223,7 +223,7 @@ static size_t sound_sample(struct cf300588_sound_module *module,
 	return i;
 }
 
-static struct cf300588_sound_event sound_event(
+struct cf300588_sound_event cf300588_event(
 	struct cf300588_sound_module *module,
 	struct cf300588_sound_cycle cycle)
 {
@@ -272,7 +272,7 @@ out:
 	return (struct cf300588_sound_event) { .sint = sint };
 }
 
-static uint8_t sound_rd_u8(struct cf300588_sound_module *module,
+uint8_t cf300588_rd_da(struct cf300588_sound_module *module,
 	struct cf300588_sound_cycle cycle, uint8_t reg)
 {
 	if (module->cycle.c < cycle.c)
@@ -294,7 +294,7 @@ static void sound_hardwire(struct cf300588_sound_regs *regs)
 	regs->unused = (struct cf300588_sound_reg_unused) { };
 }
 
-static struct cf300588_sound_event sound_wr_u8(
+struct cf300588_sound_event cf300588_wr_da(
 	struct cf300588_sound_module *module,
 	struct cf300588_sound_cycle cycle, uint8_t reg, uint8_t val)
 {
@@ -320,10 +320,10 @@ static struct cf300588_sound_event sound_wr_u8(
 			 sound_start : sound_stop)(module);
 
 out:
-	return sound_event(module, cycle);
+	return cf300588_event(module, cycle);
 }
 
-static bool sound_wr_ar(struct cf300588_sound_module *module,
+bool cf300588_wr_ar(struct cf300588_sound_module *module,
 	uint32_t addr, uint32_t size)
 {
 	/* Note: The write address range could be made more fine-grained. */
@@ -348,19 +348,5 @@ struct cf300588_sound_module cf300588_sound_init(
 {
 	BUILD_BUG_ON(sizeof(struct cf300588_sound_regs) != 17);
 
-	return (struct cf300588_sound_module) {
-		.port = {
-			.rd_da   = sound_rd_u8,
-			.wr_da   = sound_wr_u8,
-
-			.event   = sound_event,
-
-			.wr_ar   = sound_wr_ar,
-
-			.dma     = sound_dma,
-			.sample  = sound_sample,
-		},
-
-		.cycle = cycle,
-	};
+	return (struct cf300588_sound_module) { .cycle = cycle };
 }
